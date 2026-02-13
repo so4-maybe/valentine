@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Valentine 💖</title>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&family=Pacifico&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ffc2d1 0%, #ff85a1 100%);
+            --env-color: #ff5c8d;
+            --paper-color: #fdf6e3;
+            --accent-color: #d63384;
+        }
+
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; font-family: 'Nunito', sans-serif; background: var(--bg-gradient); }
+
+        .hidden { display: none !important; }
+
+        /* ===== BACKGROUND HEARTS ===== */
+        .bg-heart { position: absolute; color: rgba(255, 255, 255, 0.4); animation: float 6s infinite linear; z-index: 1; pointer-events: none; }
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        /* ===== MÀN HÌNH 1: GAME BOX (Glassmorphism) ===== */
+        #gameBoxContainer { height: 100vh; display: flex; justify-content: center; align-items: center; position: relative; z-index: 10; }
+        .box { 
+            background: rgba(255, 255, 255, 0.85); 
+            backdrop-filter: blur(10px);
+            padding: 40px; border-radius: 30px; text-align: center; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15); 
+            width: 90%; max-width: 400px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+        .box h2 { font-family: 'Pacifico', cursive; color: var(--accent-color); font-size: 1.8rem; margin-bottom: 30px; }
+        .btn-group { position: relative; height: 120px; display: flex; justify-content: center; align-items: center; gap: 15px; }
+        
+        button { padding: 14px 28px; border: none; border-radius: 50px; cursor: pointer; font-weight: bold; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-family: 'Nunito'; }
+        .btn-pink { background: var(--accent-color); color: white; width: 100%; margin-bottom: 12px; font-size: 16px; box-shadow: 0 10px 20px rgba(214, 51, 132, 0.2); }
+        .btn-pink:hover { transform: translateY(-3px); box-shadow: 0 15px 25px rgba(214, 51, 132, 0.3); }
+        .btn-yes { background: #ff477e; color: white; padding: 14px 35px; font-size: 18px; box-shadow: 0 10px 20px rgba(255, 71, 126, 0.3); }
+        .btn-no { background: #ffffff; color: #888; position: absolute; z-index: 100; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+
+        /* ===== MÀN HÌNH 2: BAO THƯ & LÁ THƯ ===== */
+        #letterScreen { position: fixed; inset: 0; display: none; justify-content: center; align-items: center; z-index: 20; background: rgba(0,0,0,0.05); }
+        .envelope-wrapper { position: relative; width: 320px; height: 220px; cursor: pointer; transition: 0.5s; }
+        .envelope { position: relative; width: 100%; height: 100%; background: var(--env-color); border-radius: 0 0 15px 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); z-index: 10; }
+        .envelope::before { content: ""; position: absolute; top: 0; left: 0; width: 0; height: 0; border-left: 160px solid rgba(255,255,255,0.1); border-top: 110px solid transparent; border-bottom: 110px solid transparent; z-index: 11; }
+        
+        .flap { position: absolute; top: 0; width: 0; height: 0; border-left: 160px solid transparent; border-right: 160px solid transparent; border-top: 130px solid var(--env-color); transform-origin: top; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); z-index: 15; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.1)); }
+        
+        .letter { 
+            position: absolute; top: 10px; left: 15px; width: 290px; height: 180px; 
+            background: var(--paper-color); 
+            background-image: linear-gradient(#e0d6b8 1px, transparent 1px); 
+            background-size: 100% 28px; line-height: 28px; 
+            padding: 35px 20px; box-sizing: border-box; border-radius: 5px; 
+            transition: all 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 5; 
+        }
+        .letter-text { font-family: 'EB Garamond', serif; font-size: 18px; color: #444; line-height: 1.5; height: 320px; }
+        .btn-next { background: var(--accent-color); color: white; margin-top: 25px; display: block; width: 110px; margin: 20px auto; opacity: 0; visibility: hidden; }
+        
+        .envelope-wrapper.open .flap { transform: rotateX(180deg); z-index: 1; }
+        .envelope-wrapper.open .letter { transform: translateY(-260px); height: 460px; z-index: 30; box-shadow: 0 10px 50px rgba(0,0,0,0.3); overflow-y: auto; }
+
+        /* ===== MÀN HÌNH 3: CANVAS HEART ===== */
+        #heartContainer { position: fixed; inset: 0; background: #000; display: none; z-index: 1000; }
+        canvas { position: absolute; width: 100%; height: 100%; }
+        #heartImage {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 150px; height: 150px; border-radius: 50%; object-fit: cover;
+            border: 5px solid #ea80b0; box-shadow: 0 0 30px #ea80b0; z-index: 1001;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%, 100% { transform: translate(-50%, -50%) scale(0.9); } 50% { transform: translate(-50%, -50%) scale(1.1); } }
+
+        .cursor-heart { position: absolute; pointer-events: none; z-index: 9999; animation: blow 1.5s ease-out forwards; }
+        @keyframes blow { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(-150px) rotate(45deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="bg-hearts-container"></div>
+
+    <div id="gameBoxContainer">
+        <div class="box">
+            <div id="screen1">
+                <h2>Hôm ni là ngày gì z taaa? 💕</h2>
+                <button class="btn-pink" onclick="toScreen2()">Sinh nhật anhbeee</button>
+                <button class="btn-pink" onclick="toScreen2()">Valentineee</button>
+            </div>
+            <div id="screen2" class="hidden">
+                <h2>Làm Valentine cụa anh nghen? 😳</h2>
+                <div class="btn-group">
+                    <button class="btn-yes" onclick="showLetter()">Đồng ý nuôn 💖</button>
+                    <button id="noBtn" class="btn-no" onmouseover="moveNo()" ontouchstart="moveNo()">Hăm nha</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="letterScreen">
+        <div class="envelope-wrapper" id="env" onclick="openLetter()">
+            <div class="flap"></div>
+            <div class="envelope"></div>
+            <div class="letter">
+                <div class="letter-text" id="typewriter"></div>
+                <button class="btn-next" id="nextBtn" onclick="showFinalHeart(event)">Típpp 👉</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="heartContainer">
+        <canvas id="pinkboard"></canvas>
+        <img id="heartImage" src="valentine.png" alt="Our Image">
+    </div>
+
+    <script>
+        // Tạo tim bay nền
+        function createBgHearts() {
+            const container = document.getElementById('bg-hearts-container');
+            for(let i=0; i<20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'bg-heart';
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.fontSize = Math.random() * 15 + 10 + 'px';
+                container.appendChild(heart);
+            }
+        }
+        createBgHearts();
+
+        function toScreen2() {
+            document.getElementById('screen1').classList.add('hidden');
+            document.getElementById('screen2').classList.remove('hidden');
+        }
+
+        function moveNo() {
+            const btn = document.getElementById('noBtn');
+            const x = Math.random() * (window.innerWidth - btn.clientWidth - 100);
+            const y = Math.random() * (window.innerHeight - btn.clientHeight - 100);
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        function showLetter() {
+            document.getElementById('gameBoxContainer').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('gameBoxContainer').classList.add('hidden');
+                document.getElementById('letterScreen').style.display = 'flex';
+            }, 500);
+        }
+
+        const message = `Chào embe Lệ, người so4 thương! \n\nHelu embeee :333, chắc là Lệ tò mò vì seo lixi nhiu đóa đúm hăm:333, lí do thì xí ấn típ là hỉu ẹee:333 nói chi lòng vònggg, will u be my valentine ???? tới đây thì chắc chắn ấn cóa ròiiii :333 hihi củm ơn Lệ nhìu lứm ạaaa snhat năm 18 siu đặc biệt cụa anhbeee:333 mong là ng đó hăm cóa bỏ tui giữa đường mò i típ dới tui qua bao tháng (sắp) năm nghennn, tui đợiiiii:333 chúc ng ấy cụa tui valentine duiiiii, mãi iuuu embeee Lệ ngoannn xinhhhh iuuuuuu :33 iu Lệ <3 \n\nI luv u embe Lệ`;
+
+        let isOpened = false;
+        function openLetter() {
+            if(isOpened) return;
+            isOpened = true;
+            document.getElementById('env').classList.add('open');
+            setTimeout(typeWriter, 1000);
+        }
+
+        let i = 0;
+        function typeWriter() {
+            if (i < message.length) {
+                const char = message.charAt(i);
+                document.getElementById("typewriter").innerHTML += char === '\n' ? '<br>' : char;
+                i++;
+                let speed = 40; 
+                if(char === '.' || char === '?' || char === '!') speed = 200;
+                setTimeout(typeWriter, speed);
+            } else {
+                const btn = document.getElementById('nextBtn');
+                btn.style.visibility = 'visible';
+                btn.style.opacity = '1';
+            }
+        }
+
+        function showFinalHeart(e) {
+            e.stopPropagation();
+            document.body.style.transition = '1s';
+            document.body.style.background = '#000';
+            document.getElementById('letterScreen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('letterScreen').style.display = 'none';
+                document.getElementById('heartContainer').style.display = 'block';
+                initHeartEffect(); 
+            }, 1000);
+        }
+
+        document.addEventListener('mousemove', function(e) {
+            const heart = document.createElement('div');
+            heart.innerHTML = ['❤️','💖','🌸','✨'][Math.floor(Math.random()*4)];
+            heart.className = 'cursor-heart';
+            heart.style.left = e.pageX + 'px';
+            heart.style.top = e.pageY + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1500);
+        });
+
+        /* --- CANVAS HEART EFFECT --- */
+        function initHeartEffect() {
+            var settings = { particles: { length: 500, duration: 2, velocity: 100, effect: -0.75, size: 30 } };
+            var Point = (function() {
+                function Point(x, y) { this.x = x || 0; this.y = y || 0; }
+                Point.prototype.clone = function() { return new Point(this.x, this.y); };
+                Point.prototype.length = function(length) {
+                    if (typeof length == 'undefined') return Math.sqrt(this.x * this.x + this.y * this.y);
+                    this.normalize(); this.x *= length; this.y *= length; return this;
+                };
+                Point.prototype.normalize = function() { var length = this.length(); this.x /= length; this.y /= length; return this; };
+                return Point;
+            })();
+            var Particle = (function() {
+                function Particle() { this.position = new Point(); this.velocity = new Point(); this.acceleration = new Point(); this.age = 0; }
+                Particle.prototype.initialize = function(x, y, dx, dy) {
+                    this.position.x = x; this.position.y = y; this.velocity.x = dx; this.velocity.y = dy;
+                    this.acceleration.x = dx * settings.particles.effect; this.acceleration.y = dy * settings.particles.effect; this.age = 0;
+                };
+                Particle.prototype.update = function(deltaTime) {
+                    this.position.x += this.velocity.x * deltaTime; this.position.y += this.velocity.y * deltaTime;
+                    this.velocity.x += this.acceleration.x * deltaTime; this.velocity.y += this.acceleration.y * deltaTime; this.age += deltaTime;
+                };
+                Particle.prototype.draw = function(context, image) {
+                    function ease(t) { return (--t) * t * t + 1; }
+                    var size = image.width * ease(this.age / settings.particles.duration);
+                    context.globalAlpha = 1 - this.age / settings.particles.duration;
+                    context.drawImage(image, this.position.x - size / 2, this.position.y - size / 2, size, size);
+                };
+                return Particle;
+            })();
+            var ParticlePool = (function() {
+                var particles, firstActive = 0, firstFree = 0, duration = settings.particles.duration;
+                function ParticlePool(length) { particles = new Array(length); for (var i = 0; i < particles.length; i++) particles[i] = new Particle(); }
+                ParticlePool.prototype.add = function(x, y, dx, dy) {
+                    particles[firstFree].initialize(x, y, dx, dy);
+                    firstFree++; if (firstFree == particles.length) firstFree = 0;
+                    if (firstActive == firstFree ) firstActive++; if (firstActive == particles.length) firstActive = 0;
+                };
+                ParticlePool.prototype.update = function(deltaTime) {
+                    if (firstActive < firstFree) { for (i = firstActive; i < firstFree; i++) particles[i].update(deltaTime); }
+                    if (firstFree < firstActive) { for (i = firstActive; i < particles.length; i++) particles[i].update(deltaTime); for (i = 0; i < firstFree; i++) particles[i].update(deltaTime); }
+                    while (particles[firstActive].age >= duration && firstActive != firstFree) { firstActive++; if (firstActive == particles.length) firstActive = 0; }
+                };
+                ParticlePool.prototype.draw = function(context, image) {
+                    if (firstActive < firstFree) { for (i = firstActive; i < firstFree; i++) particles[i].draw(context, image); }
+                    if (firstFree < firstActive) { for (i = firstActive; i < particles.length; i++) particles[i].draw(context, image); for (i = 0; i < firstFree; i++) particles[i].draw(context, image); }
+                };
+                return ParticlePool;
+            })();
+            (function(canvas) {
+                var context = canvas.getContext('2d'), particles = new ParticlePool(settings.particles.length),
+                    particleRate = settings.particles.length / settings.particles.duration, time;
+                function pointOnHeart(t) { return new Point(160 * Math.pow(Math.sin(t), 3), 130 * Math.cos(t) - 50 * Math.cos(2 * t) - 20 * Math.cos(3 * t) - 10 * Math.cos(4 * t) + 25); }
+                var image = (function() {
+                    var canvas = document.createElement('canvas'), context = canvas.getContext('2d');
+                    canvas.width = settings.particles.size; canvas.height = settings.particles.size;
+                    function to(t) { var point = pointOnHeart(t); point.x = settings.particles.size / 2 + point.x * settings.particles.size / 350; point.y = settings.particles.size / 2 - point.y * settings.particles.size / 350; return point; }
+                    context.beginPath(); var t = -Math.PI; var point = to(t); context.moveTo(point.x, point.y);
+                    while (t < Math.PI) { t += 0.01; point = to(t); context.lineTo(point.x, point.y); }
+                    context.closePath(); context.fillStyle = '#ea80b0'; context.fill();
+                    var image = new Image(); image.src = canvas.toDataURL(); return image;
+                })();
+                function render() {
+                    requestAnimationFrame(render);
+                    var newTime = new Date().getTime() / 1000, deltaTime = newTime - (time || newTime); time = newTime;
+                    context.clearRect(0, 0, canvas.width, canvas.height);
+                    var amount = particleRate * deltaTime;
+                    for (var i = 0; i < amount; i++) {
+                        var pos = pointOnHeart(Math.PI - 2 * Math.PI * Math.random());
+                        var dir = pos.clone().length(settings.particles.velocity);
+                        particles.add(canvas.width / 2 + pos.x, canvas.height / 2 - pos.y, dir.x, -dir.y);
+                    }
+                    particles.update(deltaTime); particles.draw(context, image);
+                }
+                function onResize() { canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; }
+                window.onresize = onResize; setTimeout(function() { onResize(); render(); }, 10);
+            })(document.getElementById('pinkboard'));
+        }
+    </script>
+</body>
+</html>
